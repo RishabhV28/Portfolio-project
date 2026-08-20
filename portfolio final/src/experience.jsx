@@ -1,99 +1,236 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const experiences = [
-     {
-    company: "Pearl Lemon Group",
-    role: "Graphic Design Intern",
-    period: "Dec 2025 - Mar 2026",
-    color:'bg-yellow-400',
-    logo:"./pearl_lemon_group_logo.jpg"
-    
+  {
+    role: "Design Intern",
+    company: "Pearl Lemon LLC",
+    date: "Dec 2025 — Mar 2026",
+    description:
+      "Worked on visual design and digital experiences, creating engaging interfaces and design assets while collaborating with the team.",
+    color: "yellow",
+    logo: "./pearl_lemon_group_logo.jpg",
   },
   {
-    company: "Translab.io",
-    role: "Web Development Intern",
-    period: "June 2025 — August 2025",
-    color:'bg-red-400',
-    logo:'./images.jpg'
+    role: "Web Developer Intern",
+    company: "Translabs Technologies",
+    date: "Jun 2025 — Aug 2025",
+    description:
+      "Worked on web development projects, building and improving responsive web experiences using modern frontend technologies.",
+    color: "red",
+    logo: "./images.jpg", 
   },
   {
-    company: "Hashtag Jemtec",
     role: "Deputy Head",
-    period: "August 2023 — September 2025",
-    color:'bg-black'
-    
+    company: "Hashtag Jemtec",
+    date: "Aug 2023 — Aug 2025",
+    description:
+      "Led and coordinated technical and creative initiatives, organized events, and worked with students to execute projects and competitions.",
+    color: "black",
+    logo: "./hashtag light bg.png",
   },
 ];
 
-function Experience() {
+const colorStyles = {
+  yellow: {
+    card: "bg-[#F7D84A] text-black",
+    dot: "bg-[#F7D84A] border-black",
+    tag: "bg-black text-white",
+  },
+
+  red: {
+    card: "bg-[#E94B4B] text-white",
+    dot: "bg-[#E94B4B] border-black",
+    tag: "bg-white text-black",
+  },
+
+  black: {
+    card: "bg-[#171717] text-white",
+    dot: "bg-[#171717] border-[#F7D84A]",
+    tag: "bg-[#F7D84A] text-black",
+  },
+};
+
+function ExperienceCard({ experience, index }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      {
+        threshold: 0.2,
+      }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  const styles = colorStyles[experience.color];
+
   return (
-     <section id="experience" className="px-8 py-24">
-      <h2 className="mb-24 text-center text-4xl font-bold">
-        Experience
-      </h2>
+    <div
+      ref={ref}
+      className={`
+        relative flex w-full items-center
+        transition-all duration-700 ease-out
+        ${index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}
+        ${
+          visible
+            ? "translate-y-0 opacity-100"
+            : "translate-y-12 opacity-0"
+        }
+      `}
+    >
+      {/* Timeline dot */}
+      <div
+        className={`
+          absolute left-[18px] top-1/2 z-20
+          h-6 w-6 -translate-y-1/2
+          rounded-full border-4
+          md:left-1/2 md:-translate-x-1/2
+          ${styles.dot}
+        `}
+      />
 
-      <div className="relative mx-auto max-w-5xl">
+      {/* Experience Card */}
+      <div
+        className={`
+          ml-12 w-full
+          rounded-3xl p-6
+          shadow-[8px_8px_0px_rgba(0,0,225)]
+          transition-all duration-300
+          hover:-translate-y-2
+          hover:shadow-[12px_12px_0px_rgba(0,0,0,0.9)]
+          md:ml-0 md:w-[calc(50%-48px)]
+          ${styles.card}
+        `}
+      >
+        {/* Date + Number */}
+        <div className="mb-5 flex items-center justify-between">
+          <span
+            className={`
+              rounded-full px-3 py-1
+              text-xs font-bold uppercase tracking-wider
+              ${styles.tag}
+            `}
+          >
+            {experience.date}
+          </span>
 
-        {/* Vertical line */}
-        <div className="absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 bg-black" />
+          <span className="text-2xl font-black opacity-30">
+            0{index + 1}
+          </span>
+        </div>
 
-        {experiences.map((experience, index) => {
-          const isRight = index % 2 === 0;
-
-          return (
-            <div
-              key={experience.company}
-              className="relative mb-24 flex min-h-[140px] items-center"
-            >
-
-              {/* Experience */}
-              <div
-                className={`w-1/2 ${
-                  isRight
-                    ? "ml-auto pl-16"
-                    : "pr-16 text-right"
-                }`}
-              >
-                <div
-                  className={`${experience.color} inline-block rounded-xl p-6 ${
-                    experience.color === "bg-black"
-                      ? "text-white"
-                      : "text-black"
-                  }`}
-                >
-                  <p className="mb-2 text-sm opacity-70">
-                    {experience.period}
-                  </p>
-
-                  <h3 className="text-xl font-bold">
-                    {experience.company}
-                  </h3>
-
-                  <p className="mt-1 text-sm">
-                    {experience.role}
-                  </p>
-                  <img className="w-24 h-24 rounded-lg object-cover"src={experience.logo} alt="" />
-                </div>
-              </div>
-
-              {/* Horizontal branch */}
-              <div
-                className={`absolute top-1/2 h-[2px] w-16 bg-black ${
-                  isRight
-                    ? "left-1/2"
-                    : "right-1/2"
-                }`}
+        {/* Logo + Role */}
+        <div className="flex items-center gap-5">
+          {/* Logo */}
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-md">
+            {experience.logo ? (
+              <img
+                src={experience.logo}
+                alt={`${experience.company} logo`}
+                className="h-full w-full object-contain p-2"
               />
+            ) : (
+              <span className="text-2xl font-black text-black">
+                {experience.company.charAt(0)}
+              </span>
+            )}
+          </div>
 
-              {/* Circle */}
-              <div className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-white" />
+          {/* Role */}
+          <div>
+            <h3 className="text-2xl font-black leading-tight md:text-3xl">
+              {experience.role}
+            </h3>
 
-            </div>
-          );
-        })}
+            <p className="mt-1 text-sm font-bold uppercase tracking-wider opacity-70">
+              {experience.company}
+            </p>
+          </div>
+        </div>
+
+        
+      </div>
+    </div>
+  );
+}
+
+export default function Experience() {
+  return (
+    <section
+      id="experience"
+      className="
+        relative overflow-hidden
+       
+        px-6 py-24
+        md:px-12
+        lg:px-20
+      "
+    >
+      {/* Decorative background */}
+    
+
+      <div className="relative mx-auto max-w-6xl">
+
+        {/* Heading */}
+        <div className="mb-20">
+          <p className="mb-4 text-sm font-black uppercase tracking-[0.3em] text-blue-500">
+            My journey
+          </p>
+
+          <h2 className="max-w-3xl text-5xl font-black leading-[0.95] tracking-tight md:text-7xl">
+            Things I've
+            <br />
+            <span className="text-blue-500">
+              done so far.
+            </span>
+          </h2>
+
+          
+        </div>
+
+        {/* Timeline */}
+        <div className="relative">
+
+          {/* Vertical tree line */}
+          <div
+            className="
+              absolute bottom-0 left-[29px] top-0
+              w-[3px] bg-black
+              md:left-1/2
+              md:-translate-x-1/2
+            "
+          />
+
+          {/* Experience items */}
+          <div className="space-y-16 md:space-y-24">
+            {experiences.map((experience, index) => (
+              <ExperienceCard
+                key={`${experience.company}-${experience.role}`}
+                experience={experience}
+                index={index}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Ending */}
+        <div className="mt-24 flex justify-center">
+         
+        </div>
+
       </div>
     </section>
   );
 }
-
-export default Experience;

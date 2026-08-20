@@ -1,4 +1,5 @@
 import React from 'react'
+import Reveal from './Reveal';
 
 function Hero() {
   return (
@@ -14,13 +15,18 @@ function Hero() {
               <span className="text-gray-400 text-sm">
                 Your Image
               </span>
+            
             </div>
+          
 
             {/* Decorative element */}
             <div className="absolute -bottom-4 -right-4 w-20 h-20 rounded-2xl bg-blue-600 -z-10" />
 
           </div>
+          
         </div>
+       
+
 
         {/* RIGHT — INTRODUCTION */}
         <div className="space-y-6">
