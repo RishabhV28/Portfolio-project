@@ -5,8 +5,9 @@ const experiences = [
     role: "Design Intern",
     company: "Pearl Lemon LLC",
     date: "Dec 2025 — Mar 2026",
-    description:
-      "Worked on visual design and digital experiences, creating engaging interfaces and design assets while collaborating with the team.",
+    description:[
+      "Collaborated with the design team of Pearl Lemon to design visual and UI assets for various clients",
+      "Performed outreach for marketing campaign of LemTools",],
     color: "yellow",
     logo: "./pearl_lemon_group_logo.jpg",
   },
@@ -14,8 +15,9 @@ const experiences = [
     role: "Web Developer Intern",
     company: "Translabs Technologies",
     date: "Jun 2025 — Aug 2025",
-    description:
-      "Worked on web development projects, building and improving responsive web experiences using modern frontend technologies.",
+    description:[
+      "Implemented dynamic backend data filtering for migration workflows based on connection type and database scope Enhanced frontend performance and accuracy by replacing client-side filtering with optimized API queries, ensuring only relevant records are rendered",
+      "Implemented conditional deletion logic for project records in a React-based admin dashboard, preventing deletion if associated database connections exist, and integrated user-friendly toast notifications using react-hot-toast",],
     color: "red",
     logo: "./images.jpg", 
   },
@@ -23,8 +25,10 @@ const experiences = [
     role: "Deputy Head",
     company: "Hashtag Jemtec",
     date: "Aug 2023 — Aug 2025",
-    description:
-      "Led and coordinated technical and creative initiatives, organized events, and worked with students to execute projects and competitions.",
+    description:[
+      "Designed the first ever hashtag website",
+      "Lead and managed the Hashtag team and organized several coding events",
+      "Organised the TroubleShoot ideathon at Microsoft Office Noida, raising over 50k in 40 days in sponsor money"],
     color: "black",
     logo: "./hashtag light bg.png",
   },
@@ -33,19 +37,19 @@ const experiences = [
 const colorStyles = {
   yellow: {
     card: "bg-[#F7D84A] text-black",
-    dot: "bg-[#F7D84A] border-black",
+    dot: "bg-black border-black",
     tag: "bg-black text-white",
   },
 
   red: {
     card: "bg-[#E94B4B] text-white",
-    dot: "bg-[#E94B4B] border-black",
+    dot: "bg-black border-black",
     tag: "bg-white text-black",
   },
 
   black: {
     card: "bg-[#171717] text-white",
-    dot: "bg-[#171717] border-[#F7D84A]",
+    dot: "bg-black border-black",
     tag: "bg-[#F7D84A] text-black",
   },
 };
@@ -132,14 +136,14 @@ function ExperienceCard({ experience, index }) {
         </div>
 
         {/* Logo + Role */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-start gap-5">
           {/* Logo */}
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-md">
+          <div className="flex h-20 w-20 shrink-0 items-start justify-start overflow-hidden rounded-2xl bg-white shadow-md">
             {experience.logo ? (
               <img
                 src={experience.logo}
                 alt={`${experience.company} logo`}
-                className="h-full w-full object-contain p-2"
+                className="h-full w-full object-contain object-left p-2"
               />
             ) : (
               <span className="text-2xl font-black text-black">
@@ -157,6 +161,11 @@ function ExperienceCard({ experience, index }) {
             <p className="mt-1 text-sm font-bold uppercase tracking-wider opacity-70">
               {experience.company}
             </p>
+           <ul className="list-disc pl-5 space-y-2">
+            {experience.description.map((item, index) => (
+              <li key={index}>{item}</li>
+                ))}
+</ul>
           </div>
         </div>
 
@@ -185,14 +194,14 @@ export default function Experience() {
 
         {/* Heading */}
         <div className="mb-20">
-          <p className="mb-4 text-sm font-black uppercase tracking-[0.3em] text-blue-500">
+          <p className="mb-4 text-sm font-black uppercase tracking-[0.3em] text-blue-600">
             My journey
           </p>
 
           <h2 className="max-w-3xl text-5xl font-black leading-[0.95] tracking-tight md:text-7xl">
             Things I've
             <br />
-            <span className="text-blue-500">
+            <span className="text-blue-600">
               done so far.
             </span>
           </h2>
