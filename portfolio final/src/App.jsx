@@ -37,7 +37,6 @@ const experience = [
       "Organised community screenings for movies at various art venues",
       "Created posters and marketed the events on Instagram and Fillum generating 15k rs in revenue and 200 people in attendance",
       "Managed Venue booking and event logistics",
-      "Collaborated with various brands and companies for sponsorships and partners for various events",
     ],
   },
   {
@@ -325,7 +324,7 @@ export default function Portfolio() {
               style={{ fontFamily: BODY }}
             >
               Hi, I'm a developer, designer and a creative individual currently
-              based in Delhi focused on making everything I can think about.
+              based in Delhi focused on making everything I can think about. 
             </p>
           </div>
         </header>
