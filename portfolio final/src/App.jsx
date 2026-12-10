@@ -1,16 +1,16 @@
 import React, { useState } from "react";
-import PixelBlast from "./Pixelblast";
 
 /* ---------- Fonts & palette ---------- */
-const DISPLAY = "MyDisplay"; // giant headings
-const HAND =  "MyDisplay"; // sub-headings
-const BODY = "Rokkitt"; // body copy
+const DISPLAY = "'MyDisplay', cursive"; // giant headings
+const HAND = "'MyDisplay', cursive"; // sub-headings
+const BODY = "'Rokkitt', serif"; // body copy
 
+// @import rules must come first in a stylesheet, otherwise they are ignored.
 const fontCss = `
-@import url('https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Just+Another+Hand&family=Lora:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rokkitt:wght@100..900&display=swap');
+
 html { scroll-behavior: smooth; }
-@import url('https://fonts.googleapis.com/css2?family=Rokkitt:wght@0,100..900;1,100..900&display=swap');
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 @keyframes gridDrift {
   from { background-position: 0 0; }
   to   { background-position: 32px 32px; }
@@ -22,6 +22,10 @@ html { scroll-behavior: smooth; }
   .grid-drift { animation: none; }
 }
 `;
+
+// Small on phones, bigger as the screen grows
+const BULLET_SIZE =
+  "text-base leading-7 sm:text-xl sm:leading-8 lg:text-3xl lg:leading-9";
 
 /* ---------- Content ---------- */
 const experience = [
@@ -60,7 +64,7 @@ const experience = [
     date: "Jun 2025 - Aug 2025",
     side: "right",
     indent: true,
-    dateFirst:true,
+    dateFirst: true,
     bullets: [
       "Implemented dynamic backend data filtering for migration workflows based on connection type and database scope. Enhanced frontend performance and accuracy by replacing client-side filtering with optimized API queries, ensuring only relevant records are displayed",
       "Implemented conditional deletion logic for project records in a React-based admin dashboard, preventing deletion if associated database connections exist, and integrated user-friendly toast notifications using react-hot-toast",
@@ -145,20 +149,17 @@ const certifications = [
 ];
 
 /* ---------- Small building blocks ---------- */
-
-
-
 function Shot({ src, alt, framed }) {
   const [failed, setFailed] = useState(false);
   return (
     <div
       className={`aspect-[16/9] w-full overflow-hidden bg-[#1c1c28] ${
-        framed ? "border-4 border-yellow-400" : "border border-white/20"
+        framed ? "border-2 border-yellow-400 sm:border-4" : "border border-white/20"
       }`}
     >
       {failed ? (
         <div
-          className="flex h-full w-full items-center justify-center text-2xl text-yellow-400/60"
+          className="flex h-full w-full items-center justify-center text-xl text-yellow-400 sm:text-2xl"
           style={{ fontFamily: HAND }}
         >
           add {alt} screenshot
@@ -175,13 +176,13 @@ function Shot({ src, alt, framed }) {
   );
 }
 
-function Bullets({ items, className = "", size = "text-3xl leading-8" }) {
+function Bullets({ items, className = "", size = BULLET_SIZE }) {
   return (
     <ul className={`space-y-2 ${size} text-yellow-400 ${className}`} style={{ fontFamily: BODY }}>
       {items.map((b) => (
         <li key={b} className="flex gap-2">
           <span aria-hidden="true">•</span>
-          <span>{b}</span>
+          <span className="min-w-0 break-words">{b}</span>
         </li>
       ))}
     </ul>
@@ -192,7 +193,7 @@ function SectionTitle({ children, id }) {
   return (
     <h2
       id={id}
-      className="mb-8 text-7xl leading-none text-yellow-400 sm:text-8xl md:text-[12rem]"
+      className="mb-6 text-[clamp(3.5rem,15vw,12rem)] leading-none text-yellow-400 sm:mb-8"
       style={{ fontFamily: DISPLAY }}
     >
       {children}
@@ -205,7 +206,7 @@ function ExperienceItem({ job }) {
 
   const dateEl = (
     <span
-      className="whitespace-nowrap text-2xl text-yellow-400 sm:text-2xl"
+      className="whitespace-nowrap text-xl text-yellow-400 sm:text-2xl"
       style={{ fontFamily: HAND }}
     >
       {job.date}
@@ -213,16 +214,16 @@ function ExperienceItem({ job }) {
   );
 
   return (
-    <article className="mb-14">
-      {/* Heading: full width, no wrapping on desktop */}
+    <article className="mb-12 sm:mb-14">
+      {/* Heading: wraps on phones and tablets, one line on large screens */}
       <div
-        className={`mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 md:flex-nowrap ${
-          right ? "md:justify-end" : ""
+        className={`mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:flex-nowrap ${
+          right ? "lg:justify-end" : ""
         }`}
       >
         {job.dateFirst && dateEl}
         <h3
-          className="text-4xl leading-none text-yellow-400 md:whitespace-nowrap md:text-[clamp(2.5rem,5vw,4rem)]"
+          className="break-words text-3xl leading-none text-yellow-400 sm:text-4xl lg:whitespace-nowrap lg:text-[clamp(2.5rem,4vw,4rem)]"
           style={{ fontFamily: HAND }}
         >
           {job.title}
@@ -230,53 +231,47 @@ function ExperienceItem({ job }) {
         {!job.dateFirst && dateEl}
       </div>
 
-      {/* Bullets keep the narrower column */}
+      {/* Bullets keep a narrower column on large screens only */}
       <div
         className={
           right
             ? job.indent
-              ? "md:ml-auto md:w-[100%]"
-              : "md:ml-auto md:w-[70%]"
-            : "md:w-[50%]"
+              ? "lg:ml-auto lg:w-full"
+              : "lg:ml-auto lg:w-[70%]"
+            : "lg:w-[60%]"
         }
       >
-        <Bullets
-          items={job.bullets}
-          size="text-3xl leading-8"
-          className={right && job.indent ? "md:ml-[32%]" : ""}
-        />
+        <Bullets items={job.bullets} className={right && job.indent ? "lg:ml-[32%]" : ""} />
       </div>
     </article>
   );
 }
 
-
 function ProjectItem({ project }) {
   return (
-    <article className="mb-16">
+    <article className="mb-14 sm:mb-16">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h3 className="text-6xl text-yellow-400 sm:text-7xl" style={{ fontFamily: HAND }}>
+        <h3
+          className="break-words text-4xl text-yellow-400 sm:text-6xl lg:text-7xl"
+          style={{ fontFamily: HAND }}
+        >
           {project.title}
         </h3>
         <a
           href={project.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lg text-yellow-400/70 underline-offset-4 hover:text-yellow-300 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
+          className="py-2 text-lg text-yellow-400 underline-offset-4 hover:text-yellow-300 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
           style={{ fontFamily: BODY }}
         >
           ({project.linkLabel})
         </a>
       </div>
-      <p className="mb-4 mt-1 text-2xl text-yellow-400/60" style={{ fontFamily: HAND }}>
+      <p className="mb-4 mt-1 text-xl text-yellow-400 sm:text-2xl" style={{ fontFamily: HAND }}>
         {project.tech}
       </p>
-      <Bullets
-          items={project.bullets}
-          size="text-3xl leading-8"
-          className={''}
-        />
-      <div className="mt-10 grid gap-6 sm:grid-cols-2">
+      <Bullets items={project.bullets} />
+      <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2">
         {project.images.map((src, i) => (
           <Shot key={src} src={src} alt={`${project.title} ${i + 1}`} framed={project.framed} />
         ))}
@@ -285,196 +280,224 @@ function ProjectItem({ project }) {
   );
 }
 
+const linkClass =
+  "py-1 text-yellow-400 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400";
+
 /* ---------- Page ---------- */
 export default function Portfolio() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#13131c] text-yellow-400">
-      
-
       <style>{fontCss}</style>
+
+      {/* Background grid */}
       <div
-  aria-hidden="true"
-  className="grid-drift pointer-events-none fixed inset-0 z-0 bg-[#13131c]"
-  style={{
-    backgroundImage: `
-      linear-gradient(to right, rgba(250, 204, 21, 0.09) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(250, 204, 21, 0.09) 1px, transparent 1px)
-    `,
-    backgroundSize: "32px 32px",
-  }}
-/>
+        aria-hidden="true"
+        className="grid-drift pointer-events-none fixed inset-0 z-0 bg-[#13131c]"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, rgba(250, 204, 21, 0.09) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(250, 204, 21, 0.09) 1px, transparent 1px)
+          `,
+          backgroundSize: "32px 32px",
+        }}
+      />
 
-   <div className="relative z-10">   {/* Hero */}
-      <header className=" overflow-hidden">
-  <h1
-    className="whitespace-nowrap text-center text-[24.5vw] leading-[1] text-yellow-400 [word-spacing:-0.67em]"
-    style={{ fontFamily: DISPLAY }}
-  >
-    Rishabh V erma
-  </h1>
+      <div className="relative z-10">
+        {/* Hero (everything sized in vw so it scales with the screen) */}
+        <header className="overflow-hidden">
+          <h1
+            className="whitespace-nowrap text-center text-[24.5vw] leading-[1] text-yellow-400 [word-spacing:-0.67em]"
+            style={{ fontFamily: DISPLAY }}
+          >
+            Rishabh V erma
+          </h1>
 
-  {/* Pulled up slightly so the photo overlaps the bottom of the name */}
-  <div className="relative -mt-[19.5vw] flex items-end justify-between">
-    <img
-      src="/Group 1.png"
-      alt="Rishabh Verma"
-      className="relative z-10 block h-[51.5vw] w-auto shrink-0 object-contain object-bottom"
-    />
-
-    <p
-      className="max-w-[57vw] pb-[9.5vw] pr-[1.5vw] text-right text-[clamp(14px,2.4vw,40px)] font-bold leading-[1.45] text-yellow-400"
-      style={{ fontFamily: BODY }}
-    >
-      Hi, I'm a developer, designer and a creative individual currently
-      based in Delhi focused on making everything I can think about.
-    </p>
-  </div>
-</header>
-
-      <main className="mx-auto max-w-8xl px-5 sm:px-8">
-        {/* Experience */}
-        <SectionTitle id="experience">Experience</SectionTitle>
-        <section className="pb-3 pt-16 sm:pt-4" aria-label="Experience">
-          {experience.map((job) => (
-            <ExperienceItem key={job.title} job={job} />
-          ))}
-        </section>
-
-        {/* Projects */}
-        <section className="pt-0" aria-labelledby="projects">
-          <SectionTitle id="projects">Projects</SectionTitle>
-          {projects.map((p) => (
-            <ProjectItem key={p.title} project={p} />
-          ))}
-
-          {/* Troubleshoot ideathon */}
-          <article className="mb-16">
-            <h3 className="text-5xl leading-tight text-yellow-400 sm:text-6xl" style={{ fontFamily: HAND }}>
-              Troubleshoot Ideathon at Microsoft office Noida
-            </h3>
-            <p className="mb-4 mt-1 text-2xl text-yellow-400/60" style={{ fontFamily: HAND }}>
-              Coordination, Outreach, Social Media Marketing, Leadership, Graphic Design
-            </p>
-            <Bullets
-              className="mb-6 max-w-6xl"
-              items={[
-                "A national Level Ideathon",
-                "Lead the whole event campaign from inception to doing. Generating maximum interaction and traffic in the history of Hashtag Jemtec (1000+ followers)",
-                "Raised over 50k rupees in just 40 days for the sponsorship campaign.",
-                "Designed posters, certificates, ID cards and more",
-              ]}
+          {/* Pulled up so the photo overlaps the bottom of the name */}
+          <div className="relative -mt-[19.5vw] flex items-end justify-between">
+            <img
+              src="/Group 1.png"
+              alt="Rishabh Verma"
+              className="relative z-10 block h-[51.5vw] w-auto shrink-0 object-contain object-bottom"
             />
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Shot src="/image 16b.png" alt="Ideathon poster" framed />
-              <Shot src="/image 17b.png" alt="Ideathon team" framed />
-            </div>
-          </article>
 
-          {/* Hackathons */}
-          <article className="mb-16">
-            <h3 className="mb-4 text-5xl text-yellow-400 sm:text-6xl" style={{ fontFamily: HAND }}>
-              Hackathon Participation
-            </h3>
-            <Bullets
-              className="mb-6 max-w-6xl"
-              items={[
-                "Participated in multiple national level hackathons as the team leader",
-                "Achieved top 20/700 in AceHack 4.0, Rajasthan's Biggest Hackathon",
-                "Guided students as an official mentor at Hacktivate 2.0",
-              ]}
-            />
-            <div className="grid gap-6 sm:grid-cols-2">
-             
-            </div>
-          </article>
-
-          {/* Instagram */}
-          <article className="mb-8">
-            <h3 className="mb-2 text-5xl text-yellow-400 sm:text-6xl" style={{ fontFamily: HAND }}>
-              @rishabhgoesaround
-            </h3>
-            <p className="mb-3 text-2xl text-yellow-400/60" style={{ fontFamily: HAND }}>
-              Adobe Premiere Pro, Capcut, Social Media
+            <p
+              className="max-w-[52vw] pb-[6vw] pr-[3vw] text-right text-[clamp(11px,2.4vw,40px)] font-bold leading-[1.4] text-yellow-400 sm:max-w-[57vw] sm:pb-[9.5vw] sm:pr-[1.5vw] sm:leading-[1.45]"
+              style={{ fontFamily: BODY }}
+            >
+              Hi, I'm a developer, designer and a creative individual currently
+              based in Delhi focused on making everything I can think about.
             </p>
-            <Bullets items={["Created and posted instagram reels averaging 1000+ views about delhi tourism"]} />
-          </article>
-        </section>
-
-        {/* Skills */}
-        <section className="pt-10" aria-labelledby="skills">
-          <SectionTitle id="skills">Skills</SectionTitle>
-          {skills.map((s) => (
-            <div key={s.title} className="mb-8">
-              <h3 className=" pb-5 text-4xl text-yellow-400 sm:text-5xl" style={{ fontFamily: HAND }}>
-                {s.title}
-              </h3>
-              <p className="mt-2 max-w-3=5xl text-[2rem] leading-6 text-yellow-400" style={{ fontFamily: BODY }}>
-                {s.text}
-              </p>
-            </div>
-          ))}
-        </section>
-
-        {/* Education */}
-        <section className="pt-10" aria-labelledby="education">
-          <SectionTitle id="education">Education</SectionTitle>
-          <h3 className="pb-5 text-4xl text-yellow-400 sm:text-5xl" style={{ fontFamily: HAND }}>
-            Bachelors in Technology, Computer Science Engineering
-          </h3>
-          <p className="pb-4 mt-1 text-[10rem]text-yellow-400/60" style={{ fontFamily: HAND }}>
-            2022-2026
-          </p>
-          <p className="mt-2 max-w-8xl text-[2rem] leading-6 text-yellow-400" style={{ fontFamily: BODY }}>
-            JIMS Engineering Management and Technical Campus, Guru Gobind Singh Indraprastha University
-          </p>
-
-          <h3 className="mb-3 mt-12 text-4xl text-yellow-400 sm:text-5xl" style={{ fontFamily: HAND }}>
-            Certifications
-          </h3>
-          <Bullets items={certifications} />
-        </section>
-
-        {/* Contact */}
-        <section id="contact" className="py-24">
-           <SectionTitle id="education">Contact</SectionTitle>
-          
-          <div className="pt-10 mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[2rem]" style={{ fontFamily: HAND }}>
-            <a
-              href="mailto:rishabhv2806@gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-yellow-400 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
-            >
-              rishabhv2806@gmail.com
-            </a>
-            <a
-              href="https://www.linkedin.com/in/rishabh-verma-9a4997262/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-yellow-400 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://github.com/RishabhV28"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-yellow-400 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.behance.net/Rishabh-Verma"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-yellow-400 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
-            >
-              Behance
-            </a>
           </div>
-        </section>
-      </main>
-    </div>
+        </header>
+
+        <main className="mx-auto max-w-[90rem] px-5 sm:px-8">
+          {/* Experience */}
+          <SectionTitle id="experience">Experience</SectionTitle>
+          <section className="pb-3 pt-6 sm:pt-4" aria-labelledby="experience">
+            {experience.map((job) => (
+              <ExperienceItem key={job.title} job={job} />
+            ))}
+          </section>
+
+          {/* Projects */}
+          <section className="pt-0" aria-labelledby="projects">
+            <SectionTitle id="projects">Projects</SectionTitle>
+            {projects.map((p) => (
+              <ProjectItem key={p.title} project={p} />
+            ))}
+
+            {/* Troubleshoot ideathon */}
+            <article className="mb-14 sm:mb-16">
+              <h3
+                className="break-words text-4xl leading-tight text-yellow-400 sm:text-5xl lg:text-6xl"
+                style={{ fontFamily: HAND }}
+              >
+                Troubleshoot Ideathon at Microsoft office Noida
+              </h3>
+              <p className="mb-4 mt-1 text-xl text-yellow-400 sm:text-2xl" style={{ fontFamily: HAND }}>
+                Coordination, Outreach, Social Media Marketing, Leadership, Graphic Design
+              </p>
+              <Bullets
+                className="max-w-6xl"
+                items={[
+                  "A national Level Ideathon",
+                  "Lead the whole event campaign from inception to doing. Generating maximum interaction and traffic in the history of Hashtag Jemtec (1000+ followers)",
+                  "Raised over 50k rupees in just 40 days for the sponsorship campaign.",
+                  "Designed posters, certificates, ID cards and more",
+                ]}
+              />
+              <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2">
+                <Shot src="/image 16b.png" alt="Ideathon poster" framed />
+                <Shot src="/image 17b.png" alt="Ideathon team" framed />
+              </div>
+            </article>
+
+            {/* Hackathons */}
+            <article className="mb-14 sm:mb-16">
+              <h3
+                className="mb-4 break-words text-4xl text-yellow-400 sm:text-5xl lg:text-6xl"
+                style={{ fontFamily: HAND }}
+              >
+                Hackathon Participation
+              </h3>
+              <Bullets
+                className="max-w-6xl"
+                items={[
+                  "Participated in multiple national level hackathons as the team leader",
+                  "Achieved top 20/700 in AceHack 4.0, Rajasthan's Biggest Hackathon",
+                  "Guided students as an official mentor at Hacktivate 2.0",
+                ]}
+              />
+              {/* Add your two <Shot /> images here inside a grid:
+              <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2">
+                <Shot src="/your-image.png" alt="Hackathon 1" framed />
+                <Shot src="/your-image-2.png" alt="Hackathon 2" framed />
+              </div> */}
+            </article>
+
+            {/* Instagram */}
+            <article className="mb-8">
+              <h3
+                className="mb-2 break-words text-4xl text-yellow-400 sm:text-5xl lg:text-6xl"
+                style={{ fontFamily: HAND }}
+              >
+                @rishabhgoesaround
+              </h3>
+              <p className="mb-3 text-xl text-yellow-400 sm:text-2xl" style={{ fontFamily: HAND }}>
+                Adobe Premiere Pro, Capcut, Social Media
+              </p>
+              <Bullets items={["Created and posted instagram reels averaging 1000+ views about delhi tourism"]} />
+            </article>
+          </section>
+
+          {/* Skills */}
+          <section className="pt-10" aria-labelledby="skills">
+            <SectionTitle id="skills">Skills</SectionTitle>
+            {skills.map((s) => (
+              <div key={s.title} className="mb-8">
+                <h3
+                  className="break-words pb-3 text-3xl text-yellow-400 sm:pb-5 sm:text-5xl"
+                  style={{ fontFamily: HAND }}
+                >
+                  {s.title}
+                </h3>
+                <p
+                  className="mt-2 max-w-5xl text-lg leading-7 text-yellow-400 sm:text-2xl sm:leading-9 lg:text-[2rem] lg:leading-10"
+                  style={{ fontFamily: BODY }}
+                >
+                  {s.text}
+                </p>
+              </div>
+            ))}
+          </section>
+
+          {/* Education */}
+          <section className="pt-10" aria-labelledby="education">
+            <SectionTitle id="education">Education</SectionTitle>
+            <h3
+              className="break-words pb-3 text-3xl text-yellow-400 sm:pb-5 sm:text-5xl"
+              style={{ fontFamily: HAND }}
+            >
+              Bachelors in Technology, Computer Science Engineering
+            </h3>
+            <p className="mt-1 pb-4 text-3xl text-yellow-400 sm:text-4xl" style={{ fontFamily: HAND }}>
+              2022-2026
+            </p>
+            <p
+              className="mt-2 max-w-5xl text-lg leading-7 text-yellow-400 sm:text-2xl sm:leading-9 lg:text-[2rem] lg:leading-10"
+              style={{ fontFamily: BODY }}
+            >
+              JIMS Engineering Management and Technical Campus, Guru Gobind Singh Indraprastha University
+            </p>
+
+            <h3
+              className="mb-3 mt-10 text-3xl text-yellow-400 sm:mt-12 sm:text-5xl"
+              style={{ fontFamily: HAND }}
+            >
+              Certifications
+            </h3>
+            <Bullets items={certifications} />
+          </section>
+
+          {/* Contact */}
+          <section id="contact" className="py-16 sm:py-24" aria-labelledby="contact-title">
+            <SectionTitle id="contact-title">Contact</SectionTitle>
+
+            <div
+              className="mt-5 flex flex-col gap-x-8 gap-y-2 pt-6 text-2xl sm:flex-row sm:flex-wrap sm:pt-10 sm:text-[2rem]"
+              style={{ fontFamily: HAND }}
+            >
+              <a href="mailto:rishabhv2806@gmail.com" className={`break-all ${linkClass}`}>
+                rishabhv2806@gmail.com
+              </a>
+              <a
+                href="https://www.linkedin.com/in/rishabh-verma-9a4997262/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                LinkedIn
+              </a>
+              <a
+                href="https://github.com/RishabhV28"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                GitHub
+              </a>
+              <a
+                href="https://www.behance.net/Rishabh-Verma"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                Behance
+              </a>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 }
