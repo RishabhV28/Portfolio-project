@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import PixelBlast from "./Pixelblast";
-import CRTWarp from './CRTWarp';
 
 /* ---------- Fonts & palette ---------- */
 const DISPLAY = "MyDisplay"; // giant headings
