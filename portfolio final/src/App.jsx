@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-
+import React, { useState,useEffect,useRef } from "react";
+import { Reveal } from "@awesome-reveal/react";
 /* ---------- Fonts & palette ---------- */
 const DISPLAY = "'MyDisplay', cursive"; // giant headings
 const HAND = "'MyDisplay', cursive"; // sub-headings
@@ -9,14 +9,35 @@ const BODY = "'Rokkitt', serif"; // body copy
 const fontCss = `
 @import url('https://fonts.googleapis.com/css2?family=Rokkitt:wght@100..900&display=swap');
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
 
+/* ---------- Background grid ---------- */
 @keyframes gridDrift {
   from { background-position: 0 0; }
   to   { background-position: 32px 32px; }
 }
-.grid-drift { animation: gridDrift 3s linear infinite; }
+.grid-drift { animation: gridDrift 2s linear infinite; }
+.intro-active .grid-drift { animation-play-state: paused; }
 
+/* ---------- Intro ---------- */
+
+/* Hidden until the intro starts, then it all runs on one timeline */
+
+@keyframes splitUp   { to { transform: translateY(-100%); } }
+@keyframes splitDown { to { transform: translateY(100%); } }
+
+.intro-text {
+  animation: introIn 300ms ease-out both;
+}
+.half-top {
+  animation: splitUp 700ms cubic-bezier(0.65, 0, 0.35, 1) 600ms both;
+}
+.half-bottom {
+  animation: splitDown 700ms cubic-bezier(0.65, 0, 0.35, 1) 600ms both;
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .grid-drift { animation: none; }
@@ -148,9 +169,122 @@ const certifications = [
 ];
 
 /* ---------- Small building blocks ---------- */
+function CursorDot() {
+  const dot = useRef(null);
+
+  useEffect(() => {
+    // Only on devices with a real mouse, and not for reduced motion
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduce || !dot.current) return;
+
+    const el = dot.current;
+    let x = -100, y = -100;   // mouse position
+    let cx = -100, cy = -100; // dot position (trails the mouse)
+    let scale = 1, targetScale = 1;
+    let raf;
+
+    const onMove = (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      el.style.opacity = "1";
+      const interactive = e.target.closest("a, button, [role='button']");
+      targetScale = interactive ? 3 : 1;
+    };
+    const onLeave = () => (el.style.opacity = "0");
+
+    const tick = () => {
+      cx += (x - cx) * 0.2; // 0.2 = how tightly it follows (higher = tighter)
+      cy += (y - cy) * 0.2;
+      scale += (targetScale - scale) * 0.2;
+      el.style.transform = `translate3d(${cx - 8}px, ${cy - 8}px, 0) scale(${scale})`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("mousemove", onMove);
+    document.documentElement.addEventListener("mouseleave", onLeave);
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", onMove);
+      document.documentElement.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={dot}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-[200] hidden h-4 w-4 rounded-full bg-yellow-400 opacity-0 mix-blend-difference [@media(hover:hover)_and_(pointer:fine)]:block"
+    />
+  );
+}
+
+function IntroName({ pos }) {
+  return (
+    <div className={`absolute left-0 flex h-[100svh] w-full items-center justify-center ${pos}`}>
+      <span
+        className="whitespace-nowrap text-[24.5vw] leading-none text-[#13131c] [word-spacing:-0.67em]"
+        style={{ fontFamily: DISPLAY }}
+      >
+        Rishabh V erma
+      </span>
+    </div>
+  );
+}
+
+function Intro() {
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+  if (gone) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setGone(true);
+    return;
+  }
+
+  const root = document.documentElement;
+  root.classList.add("intro-active"); // pauses the grid
+  document.body.style.overflow = "hidden";
+
+  // Safety net: if the animation event never fires, unlock after 5s
+  const safety = setTimeout(() => setGone(true), 5000);
+
+  return () => {
+    clearTimeout(safety);
+    root.classList.remove("intro-active");
+    document.body.style.overflow = "";
+  };
+}, [gone]);
+
+  if (gone) return null;
+
+  const half =
+    "fixed left-0 z-[100] h-[50svh] w-full transform-gpu overflow-hidden bg-[#e6c13d] will-change-transform";
+
+  return (
+    <div aria-hidden="true">
+      <div className={`${half} half-top top-0`}>
+        <IntroName pos="top-0" />
+      </div>
+      <div
+        className={`${half} half-bottom bottom-0`}
+        onAnimationEnd={(e) => {
+          if (e.animationName === "splitDown") setGone(true);
+        }}
+      >
+        <IntroName pos="bottom-0" />
+      </div>
+    </div>
+  );
+}
 function Shot({ src, alt, framed }) {
+  
   const [failed, setFailed] = useState(false);
   return (
+    <Reveal from="left">
     <div
       className={`aspect-[16/9] w-full overflow-hidden bg-[#1c1c28] ${
         framed ? "border-2 border-yellow-400 sm:border-4" : "border border-white/20"
@@ -172,6 +306,7 @@ function Shot({ src, alt, framed }) {
         />
       )}
     </div>
+    </Reveal>
   );
 }
 
@@ -188,8 +323,9 @@ function Bullets({ items, className = "", size = BULLET_SIZE }) {
   );
 }
 
-function SectionTitle({ children, id }) {
+function SectionTitle({ children, id,color='text-yellow-400' }) {
   return (
+     <Reveal from="left">
     <h2
       id={id}
       className="mb-6 text-[clamp(3.5rem,15vw,12rem)] leading-none text-yellow-400 sm:mb-8"
@@ -197,10 +333,12 @@ function SectionTitle({ children, id }) {
     >
       {children}
     </h2>
+     </Reveal>
   );
 }
 
 function ExperienceItem({ job }) {
+
   const right = job.side === "right";
 
   const dateEl = (
@@ -213,6 +351,7 @@ function ExperienceItem({ job }) {
   );
 
   return (
+     <Reveal from="left">
     <article className="mb-12 sm:mb-14">
       {/* Heading: wraps on phones and tablets, one line on large screens */}
       <div
@@ -243,6 +382,7 @@ function ExperienceItem({ job }) {
         <Bullets items={job.bullets} className={right && job.indent ? "lg:ml-[32%]" : ""} />
       </div>
     </article>
+    </Reveal>
   );
 }
 
@@ -282,12 +422,18 @@ function ProjectItem({ project }) {
 const linkClass =
   "py-1 text-yellow-400 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400";
 
+const darkLink =
+  "py-1 text-[#13131c] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#13131c]";
 /* ---------- Page ---------- */
+
+
 export default function Portfolio() {
   return (
+    
     <div className="min-h-screen overflow-x-hidden bg-[#13131c] text-yellow-400">
       <style>{fontCss}</style>
-
+      <CursorDot />
+        <Intro />
       {/* Background grid */}
       <div
         aria-hidden="true"
@@ -300,7 +446,6 @@ export default function Portfolio() {
           backgroundSize: "32px 32px",
         }}
       />
-
       <div className="relative z-10">
         {/* Hero (everything sized in vw so it scales with the screen) */}
         <header className="overflow-hidden">
@@ -328,7 +473,7 @@ export default function Portfolio() {
             </p>
           </div>
         </header>
-
+        
         <main className="mx-auto max-w-[90rem] px-5 sm:px-8">
           {/* Experience */}
           <SectionTitle id="experience">Experience</SectionTitle>
@@ -342,11 +487,16 @@ export default function Portfolio() {
           <section className="pt-0" aria-labelledby="projects">
             <SectionTitle id="projects">Projects</SectionTitle>
             {projects.map((p) => (
+               <Reveal key={p.title} from="left">
               <ProjectItem key={p.title} project={p} />
+              </Reveal>
+
             ))}
 
             {/* Troubleshoot ideathon */}
+            <Reveal from="left">
             <article className="mb-14 sm:mb-16">
+              
               <h3
                 className="break-words text-4xl leading-tight text-yellow-400 sm:text-5xl lg:text-6xl"
                 style={{ fontFamily: HAND }}
@@ -369,9 +519,12 @@ export default function Portfolio() {
                 <Shot src="/image 16b.png" alt="Ideathon poster" framed />
                 <Shot src="/image 17b.png" alt="Ideathon team" framed />
               </div>
+             
             </article>
+             </Reveal>
 
             {/* Hackathons */}
+             <Reveal from="left">
             <article className="mb-14 sm:mb-16">
               <h3
                 className="mb-4 break-words text-4xl text-yellow-400 sm:text-5xl lg:text-6xl"
@@ -393,8 +546,10 @@ export default function Portfolio() {
                 <Shot src="/your-image-2.png" alt="Hackathon 2" framed />
               </div> */}
             </article>
+            </Reveal>
 
             {/* Instagram */}
+            <Reveal from="left">
             <article className="mb-8">
               <h3
                 className="mb-2 break-words text-4xl text-yellow-400 sm:text-5xl lg:text-6xl"
@@ -407,12 +562,14 @@ export default function Portfolio() {
               </p>
               <Bullets items={["Created and posted instagram reels averaging 1000+ views about delhi tourism"]} />
             </article>
+            </Reveal>
           </section>
 
           {/* Skills */}
           <section className="pt-10" aria-labelledby="skills">
             <SectionTitle id="skills">Skills</SectionTitle>
             {skills.map((s) => (
+              <Reveal from="left">
               <div key={s.title} className="mb-8">
                 <h3
                   className="break-words pb-3 text-3xl text-yellow-400 sm:pb-5 sm:text-5xl"
@@ -427,12 +584,15 @@ export default function Portfolio() {
                   {s.text}
                 </p>
               </div>
+              </Reveal>
             ))}
           </section>
 
           {/* Education */}
           <section className="pt-10" aria-labelledby="education">
+            
             <SectionTitle id="education">Education</SectionTitle>
+            <Reveal from="left">
             <h3
               className="break-words pb-3 text-3xl text-yellow-400 sm:pb-5 sm:text-5xl"
               style={{ fontFamily: HAND }}
@@ -455,48 +615,44 @@ export default function Portfolio() {
             >
               Certifications
             </h3>
+            
+
             <Bullets items={certifications} />
+            </Reveal>
           </section>
 
           {/* Contact */}
-          <section id="contact" className="py-16 sm:py-24" aria-labelledby="contact-title">
-            <SectionTitle id="contact-title">Contact</SectionTitle>
-
-            <div
-              className="mt-5 flex flex-col gap-x-8 gap-y-2 pt-6 text-2xl sm:flex-row sm:flex-wrap sm:pt-10 sm:text-[2rem]"
-              style={{ fontFamily: HAND }}
-            >
-              <a href="mailto:rishabhv2806@gmail.com" className={`break-all ${linkClass}`}>
-                rishabhv2806@gmail.com
-              </a>
-              <a
-                href="https://www.linkedin.com/in/rishabh-verma-9a4997262/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                LinkedIn
-              </a>
-              <a
-                href="https://github.com/RishabhV28"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                GitHub
-              </a>
-              <a
-                href="https://www.behance.net/Rishabh-Verma"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                Behance
-              </a>
-            </div>
-          </section>
+          <section
+  id="contact"
+  className="mb-16 mt-4 rounded-3xl text-yellow-400 sm:mb-24 sm:mt-6 sm:px-12 "
+  aria-labelledby="contact-title"
+>
+  <SectionTitle id="contact-title" color="text-[#1d4ed8]">Contact</SectionTitle>
+  
+  <div
+    className="mt-5 flex flex-col gap-x-8 gap-y-2 pt-6 text-2xl sm:flex-row sm:flex-wrap sm:pt-10 sm:text-[2rem]"
+    style={{ fontFamily: HAND }}
+  >
+    <a href="mailto:rishabhv2806@gmail.com" className={`break-all ${linkClass}`}>
+      rishabhv2806@gmail.com
+    </a>
+    <a href="https://www.linkedin.com/in/rishabh-verma-9a4997262/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+      LinkedIn
+    </a>
+    <a href="https://github.com/RishabhV28" target="_blank" rel="noopener noreferrer" className={linkClass}>
+      GitHub
+    </a>
+    <a href="https://www.behance.net/Rishabh-Verma" target="_blank" rel="noopener noreferrer" className={linkClass}>
+      Behance
+    </a>
+  </div>
+  
+</section>
         </main>
+        
       </div>
+      
     </div>
+    
   );
 }
