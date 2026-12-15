@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "MyDisplay";
-  src: url("/fonts/PIZZAISMYFAVORITE.TTF") format("truetype");
+  src: url("/fonts/PIZZAISMYFAVORITE.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -17,7 +17,7 @@
 
 @font-face {
   font-family: "Rokkitt";
-  src: url("/fonts/Rokkitt-VariableFont_wght.ttf") format("truetype");
+  src: url("/fonts/Rokkitt-VariableFont_wght.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

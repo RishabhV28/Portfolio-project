@@ -459,7 +459,7 @@ export default function Portfolio() {
           {/* Pulled up so the photo overlaps the bottom of the name */}
           <div className="relative -mt-[19.5vw] flex items-end justify-between">
             <img
-              src="/Group 1.png"
+              src="/Group 1.webp"
               alt="Rishabh Verma"
               className="relative z-10 block h-[51.5vw] w-auto shrink-0 object-contain object-bottom"
             />
